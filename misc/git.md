@@ -92,19 +92,51 @@ git config --local user.email yours@email.test
 
 Here is a bash function you can add to your .profile file to create an alias for cloning a repo with your personal account:
 ```bash
-ghp ()
-{
-    url=$1
+function ghp() {
+    local repo_url="$1"
 
-    username=$(echo "$url" | cut -d':' -f2- | cut -d'/' -f1)
-    repository=$(echo "$url" | rev | cut -d'/' -f1 | rev | cut -d'.' -f1)
+    if [[ "$repo_url" =~ git@github\.com:([^/]+)/([^/]+)\.git ]]; then
+        local username="${BASH_REMATCH[1]}"
+        local projectname="${BASH_REMATCH[2]}"
+        local new_repo_url="git@gh.personal:${username}/${projectname}.git"
 
-    git clone git@gh.personal:$username/$repository.git
-    cd $repository
+        if [[ -d "$projectname" ]]; then
+            echo "📂 Project directory $projectname already exists."
 
-    git config --local user.email your.persoonal@mai.test
-    git config --local user.name "Your Name" 
-    
+            cd "$projectname" || {
+                echo "❌ Failed to enter directory $projectname"
+                return 1
+            }
+
+            if [[ ! -d ".git" ]]; then
+                echo "🆕 Initializing Git repository..."
+                git init || return 1
+            fi
+
+            echo "🔗 Setting origin remote..."
+            if git remote get-url origin &>/dev/null; then
+                git remote set-url origin "$new_repo_url" || return 1
+            else
+                git remote add origin "$new_repo_url" || return 1
+            fi
+        else
+            echo "➡️  Cloning repository from $new_repo_url..."
+            git clone "$new_repo_url" || return 1
+
+            cd "$projectname" || {
+                echo "❌ Failed to enter directory $projectname"
+                return 1
+            }
+        fi
+
+        echo "🧩 Setting local Git config for personal identity..."
+        git config --local user.name "YOUR NAME" || return 1
+        git config --local user.email "YOUR-ADDRESS9@emain.test || return 1
+    else
+        echo "⚠️  Invalid repository URL. Expected format:"
+        echo "   git@github.com:username/projectname.git"
+        return 1
+    fi
 }
 ```
 
