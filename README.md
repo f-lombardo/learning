@@ -19,6 +19,7 @@ A collection of learning resources for software developers
 * [PowerShell and bat](misc/powershell.md) related scripts
 * Some notes on * [Linux](linux)
 * Some notes on [vi](misc/vi.md)
+* Some notes on [AI tools](misc/ai.md)
 * Some [other stuffs](misc/misc.md)
 
 ## Systems architecture
