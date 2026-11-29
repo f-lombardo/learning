@@ -49,3 +49,37 @@ You can add these two aliases to the `.bashrc` file:
 alias py-new='source ~/py/new-python-project.sh'
 alias py-activate='source .venv/bin/activate'
 ```
+
+## Using Conda with Miniforge
+
+How to install Miniforge so that it will not start anything by default.
+
+1. Download the installer:
+```bash
+curl -fsSLo Miniforge3.sh \
+  "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-$(uname -m).sh"
+```
+
+2. Run the installer with the -b option so that the shell initialization will not be executed 
+(this example will create the `HOME/miniforge3` folder).
+```bash
+bash Miniforge3.sh -b -p "$HOME/miniforge3"
+```
+
+3. Create an activation script in your `.bashrc` file (or in the initialization file used by your shell):
+```bash
+conda-activate() {
+    source "$HOME/miniforge3/etc/profile.d/conda.sh"
+}
+```
+
+4. After having initialized a new bash shell, you can start conda:
+```bash
+conda-activate
+conda
+```
+
+5. Remove the installer file:
+```bash
+rm Miniforge3.sh
+```
